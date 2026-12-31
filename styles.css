@@ -1,6 +1,28 @@
 :root {
+  --bg: #04070e;
+  --surface: rgba(11, 17, 32, 0.78);
+  --surface-alt: rgba(30, 41, 59, 0.55);
+  --border: rgba(148, 163, 184, 0.16);
+  --text: #f1f5f9;
+  --text-muted: #94a3b8;
+  --primary: #38bdf8;
+  --primary-hover: #7dd3fc;
+  --primary-soft: rgba(56, 189, 248, 0.12);
+  --valid-bg: rgba(16, 185, 129, 0.14);
+  --valid-text: #6ee7b7;
+  --valid-border: rgba(16, 185, 129, 0.35);
+  --invalid-bg: rgba(239, 68, 68, 0.14);
+  --invalid-text: #fca5a5;
+  --invalid-border: rgba(239, 68, 68, 0.35);
+  --radius: 14px;
+  --shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+  --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+[data-theme="light"] {
   --bg: #f8fafc;
-  --surface: #ffffff;
+  --surface: rgba(255, 255, 255, 0.9);
   --surface-alt: #f1f5f9;
   --border: #e2e8f0;
   --text: #0f172a;
@@ -14,29 +36,7 @@
   --invalid-bg: #fef2f2;
   --invalid-text: #991b1b;
   --invalid-border: #fecaca;
-  --radius: 12px;
   --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
-  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-}
-
-[data-theme="dark"] {
-  --bg: #0b1120;
-  --surface: #111827;
-  --surface-alt: #1e293b;
-  --border: #334155;
-  --text: #f8fafc;
-  --text-muted: #94a3b8;
-  --primary: #3b82f6;
-  --primary-hover: #60a5fa;
-  --primary-soft: #1e3a8a33;
-  --valid-bg: #064e3b55;
-  --valid-text: #6ee7b7;
-  --valid-border: #065f46;
-  --invalid-bg: #7f1d1d55;
-  --invalid-text: #fca5a5;
-  --invalid-border: #991b1b;
-  --shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
 }
 
 *,
@@ -77,13 +77,42 @@ body {
   display: none !important;
 }
 
+/* Atmosphere Canvas & Scroll Progress */
+#atmosphere {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 2px;
+  width: 0%;
+  background: linear-gradient(90deg, #38bdf8, #818cf8);
+  z-index: 100;
+  transition: width 0.08s linear;
+}
+
 /* Header */
 .site-header {
-  background: var(--surface);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgba(4, 7, 14, 0.72);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--border);
-  border-top: 3px solid var(--primary);
-  padding: 1rem 0;
+  padding: 0.9rem 0;
   transition: background-color 0.25s ease, border-color 0.25s ease;
+}
+
+[data-theme="light"] .site-header {
+  background: rgba(255, 255, 255, 0.85);
 }
 
 .header-inner {

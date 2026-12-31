@@ -307,6 +307,61 @@ els.themeToggle.addEventListener('click', () => {
 });
 
 const savedTheme =
-  localStorage.getItem('filesure-theme') ||
-  (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  localStorage.getItem('filesure-theme') || 'dark';
 applyTheme(savedTheme);
+
+// Scroll progress bar
+const progressEl = document.getElementById('scroll-progress');
+window.addEventListener(
+  'scroll',
+  () => {
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    const pct = docHeight > 0 ? (window.scrollY / docHeight) * 100 : 0;
+    if (progressEl) progressEl.style.width = `${Math.min(100, Math.max(0, pct))}%`;
+  },
+  { passive: true }
+);
+
+// Subtle deep-space particle atmosphere canvas
+(function initAtmosphere() {
+  const canvas = document.getElementById('atmosphere');
+  if (!canvas || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const ctx = canvas.getContext('2d');
+  let w = (canvas.width = window.innerWidth);
+  let h = (canvas.height = window.innerHeight);
+
+  const count = Math.min(55, Math.floor((w * h) / 26000));
+  const dots = Array.from({ length: count }, () => ({
+    x: Math.random() * w,
+    y: Math.random() * h,
+    vx: (Math.random() - 0.5) * 0.28,
+    vy: (Math.random() - 0.5) * 0.28,
+    r: Math.random() * 1.5 + 0.6,
+  }));
+
+  window.addEventListener('resize', () => {
+    w = canvas.width = window.innerWidth;
+    h = canvas.height = window.innerHeight;
+  });
+
+  function draw() {
+    ctx.clearRect(0, 0, w, h);
+    const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+    ctx.fillStyle = isLight ? 'rgba(29, 78, 216, 0.18)' : 'rgba(56, 189, 248, 0.35)';
+
+    for (const d of dots) {
+      d.x += d.vx;
+      d.y += d.vy;
+      if (d.x < 0) d.x = w;
+      if (d.x > w) d.x = 0;
+      if (d.y < 0) d.y = h;
+      if (d.y > h) d.y = 0;
+
+      ctx.beginPath();
+      ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
