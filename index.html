@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CIN &amp; LLPIN Checker — Decode Indian Company &amp; LLP Identifiers</title>
+  <meta
+    name="description"
+    content="Instant bulk validator and decoder for Indian Corporate Identity Numbers (CIN) and LLP Identification Numbers (LLPIN). Built for CAs, lawyers, and business owners."
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">FS</div>
+        <div>
+          <h1>CIN &amp; LLPIN Checker</h1>
+          <p class="subtitle">
+            Paste one or more Indian Company (CIN) or LLP (LLPIN) numbers to validate and decode them instantly.
+          </p>
+        </div>
+      </div>
+      <button
+        id="theme-toggle"
+        class="btn btn-ghost"
+        type="button"
+        aria-label="Toggle dark mode"
+        title="Toggle dark mode"
+      >
+        <span id="theme-icon" aria-hidden="true">🌙</span>
+        <span class="theme-label">Theme</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <section class="card input-section" aria-labelledby="input-heading">
+      <div class="section-header">
+        <div>
+          <h2 id="input-heading">Paste CINs or LLPINs</h2>
+          <p class="hint">One per line. Works with 1 or 5,000+ identifiers.</p>
+        </div>
+        <div class="quick-actions">
+          <button id="btn-sample" class="btn btn-secondary" type="button">
+            Load sample mix
+          </button>
+          <button id="btn-tricky" class="btn btn-secondary" type="button">
+            Load tricky cases
+          </button>
+          <button id="btn-clear" class="btn btn-ghost" type="button">
+            Clear
+          </button>
+        </div>
+      </div>
+
+      <label for="identifier-input" class="sr-only">
+        Enter CINs and LLPINs, one per line
+      </label>
+      <textarea
+        id="identifier-input"
+        class="identifier-textarea"
+        rows="6"
+        spellcheck="false"
+        autocomplete="off"
+        placeholder="L17110MH1973PLC019786&#10;U72900KA2015PTC082345&#10;AAA-1234&#10;U74999DL2020OPC365432"
+      ></textarea>
+    </section>
+
+    <section id="results-section" class="results-section" aria-live="polite">
+      <!-- Empty state -->
+      <div id="empty-state" class="card empty-state">
+        <div class="empty-icon" aria-hidden="true">🔍</div>
+        <h3>Ready to decode</h3>
+        <p>
+          Paste a list of 21-character CINs (like <code>L17110MH1973PLC019786</code>) or LLPINs (like <code>AAA-1234</code>) above, or click <strong>Load sample mix</strong> to see it in action.
+        </p>
+      </div>
+
+      <!-- Active results -->
+      <div id="active-results" class="hidden">
+        <div class="stats-grid" role="region" aria-label="Summary statistics">
+          <div class="stat-card">
+            <span class="stat-label">Total</span>
+            <strong id="stat-total" class="stat-value">0</strong>
+          </div>
+          <div class="stat-card stat-valid">
+            <span class="stat-label">Valid</span>
+            <strong id="stat-valid" class="stat-value">0</strong>
+          </div>
+          <div class="stat-card stat-invalid">
+            <span class="stat-label">Invalid</span>
+            <strong id="stat-invalid" class="stat-value">0</strong>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Companies</span>
+            <strong id="stat-companies" class="stat-value">0</strong>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">LLPs</span>
+            <strong id="stat-llps" class="stat-value">0</strong>
+          </div>
+        </div>
+
+        <div class="card results-card">
+          <div class="toolbar">
+            <div class="filter-tabs" role="tablist" aria-label="Filter results">
+              <button class="tab active" data-filter="all" role="tab" aria-selected="true" type="button">All</button>
+              <button class="tab" data-filter="valid" role="tab" aria-selected="false" type="button">Valid</button>
+              <button class="tab" data-filter="invalid" role="tab" aria-selected="false" type="button">Invalid</button>
+              <button class="tab" data-filter="company" role="tab" aria-selected="false" type="button">Companies</button>
+              <button class="tab" data-filter="llp" role="tab" aria-selected="false" type="button">LLPs</button>
+            </div>
+            <div class="toolbar-right">
+              <label for="search-filter" class="sr-only">Filter results</label>
+              <input
+                id="search-filter"
+                type="search"
+                class="search-input"
+                placeholder="Search state, year, code..."
+              />
+              <button id="btn-export-csv" class="btn btn-primary" type="button">
+                Export CSV
+              </button>
+            </div>
+          </div>
+
+          <div id="truncation-notice" class="notice hidden"></div>
+
+          <!-- Desktop Table -->
+          <div class="table-wrap">
+            <table class="results-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Identifier</th>
+                  <th>Status</th>
+                  <th>Entity</th>
+                  <th>Listing</th>
+                  <th>State / UT</th>
+                  <th>Year</th>
+                  <th>Company Type &amp; Details</th>
+                </tr>
+              </thead>
+              <tbody id="results-tbody"></tbody>
+            </table>
+          </div>
+
+          <!-- Mobile Cards -->
+          <div id="results-cards" class="mobile-cards"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card reference-section" aria-labelledby="ref-heading">
+      <h2 id="ref-heading">How CIN &amp; LLPIN Formats Work</h2>
+      <div class="ref-grid">
+        <div class="ref-box">
+          <h3>21-Character CIN</h3>
+          <div class="cin-anatomy" aria-label="Example CIN breakdown: L 17110 MH 1973 PLC 019786">
+            <span class="seg seg-list" title="Listing status: L (Listed) or U (Unlisted)">L</span>
+            <span class="seg seg-nic" title="5-digit NIC industry code">17110</span>
+            <span class="seg seg-state" title="2-letter State/UT code">MH</span>
+            <span class="seg seg-year" title="4-digit Year of incorporation">1973</span>
+            <span class="seg seg-type" title="3-letter Company type">PLC</span>
+            <span class="seg seg-roc" title="6-digit ROC registration number">019786</span>
+          </div>
+          <ul class="ref-legend">
+            <li><strong>L / U:</strong> Listed or Unlisted</li>
+            <li><strong>17110:</strong> 5-digit NIC industry code</li>
+            <li><strong>MH:</strong> State / UT of registration (Maharashtra)</li>
+            <li><strong>1973:</strong> Year of incorporation</li>
+            <li><strong>PLC:</strong> Company type (Public, Private, OPC, Govt, etc.)</li>
+            <li><strong>019786:</strong> 6-digit ROC registration number</li>
+          </ul>
+        </div>
+        <div class="ref-box">
+          <h3>7-Character LLPIN</h3>
+          <div class="cin-anatomy" aria-label="Example LLPIN breakdown: AAA - 1234">
+            <span class="seg seg-state">AAA</span>
+            <span class="seg seg-sep">-</span>
+            <span class="seg seg-roc">1234</span>
+          </div>
+          <ul class="ref-legend">
+            <li><strong>AAA:</strong> 3 uppercase letters</li>
+            <li><strong>1234:</strong> 4-digit sequential number</li>
+            <li><strong>Note:</strong> LLPINs do not encode state, year, or listing status (LLPs are always unlisted).</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>
+        Built for <a href="https://filesure.in" target="_blank" rel="noopener noreferrer">FileSure</a> take-home project &bull; Client-side, zero data leaves your browser.
+      </p>
+    </div>
+  </footer>
+
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>
